@@ -1,0 +1,10 @@
+---
+// Shows English text, plus a Traditional Chinese version when one is given.
+// The page-level switch in projects/[slug].astro hides one of the two.
+interface Props {
+  en?: string;
+  zh?: string;
+}
+const { en, zh } = Astro.props;
+---
+{zh ? <><span data-l="en">{en}</span><span data-l="zh" lang="zh-Hant">{zh}</span></> : en}

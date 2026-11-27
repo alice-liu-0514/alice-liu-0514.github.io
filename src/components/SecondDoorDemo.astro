@@ -1,0 +1,351 @@
+---
+// Interactive replica of The Second Door's AI visit-record assistant.
+// Everything is pre-written: a fictional client, fixed answers and a fixed record.
+// No AI, no network, no email. Language follows the page's English / 中文 switch.
+---
+<section class="sd-demo" aria-labelledby="sd-demo-title" data-sd-lang="en">
+  <div class="sd-head">
+    <h3 id="sd-demo-title">
+      <span data-sd="en">Try the demo</span><span data-sd="zh" lang="zh-Hant">試用示範</span>
+    </h3>
+    <div class="sd-lang" role="group" aria-label="Demo language / 示範語言">
+      <button type="button" data-sd-set="en" aria-pressed="true">EN</button>
+      <button type="button" data-sd-set="zh" aria-pressed="false" lang="zh-Hant">中文</button>
+    </div>
+  </div>
+  <p class="sd-banner">
+    <span data-sd="en"><strong>Demo version:</strong> the answers and the record are pre-written. The original system used AI to organise them in real time.</span>
+    <span data-sd="zh" lang="zh-Hant"><strong>示範版：</strong>回答與紀錄都是預先寫好的，原系統由 AI 即時整理。</span>
+  </p>
+
+  <div class="sd-layout">
+    <div class="sd-phone">
+      <div class="sd-topbar">
+        <span class="sd-avatar" aria-hidden="true"></span>
+        <span class="sd-name"><span data-sd="en">Visit Record Assistant</span><span data-sd="zh" lang="zh-Hant">訪視紀錄助理</span></span>
+      </div>
+      <div class="sd-progress" hidden>
+        <div class="sd-progress-track"><div class="sd-progress-bar"></div></div>
+        <span class="sd-progress-text"></span>
+      </div>
+      <div class="sd-chat" role="log" aria-live="polite" tabindex="0"></div>
+      <div class="sd-controls"></div>
+    </div>
+
+    <div class="sd-notes">
+      <p data-sd="en">Social workers answered 15 guided questions in a chat. Press <strong>Send</strong> to move through a fictional visit, then see the record.</p>
+      <p data-sd="zh" lang="zh-Hant">社工在聊天介面回答 15 個引導問題。按「送出」走完一次虛構的訪視，最後會看到整理好的紀錄。</p>
+      <p class="sd-principle" data-sd="en"><strong>Design principle:</strong> the record contains only what the social worker said. In the trial, the AI expanded “phone follow-up next week” into a long plan; afterwards we began restricting it to the information provided. This demo shows the restricted behaviour.</p>
+      <p class="sd-principle" data-sd="zh" lang="zh-Hant"><strong>設計原則：</strong>紀錄只寫社工說過的事。試用時 AI 曾把「下週電話追蹤」擴寫成一大段，試用後開始限制在社工提供的資訊內，示範版呈現的是限制後的樣子。</p>
+      <p class="sd-small" data-sd="en">The original system also let social workers go back and edit earlier answers. This demo skips that step.</p>
+      <p class="sd-small" data-sd="zh" lang="zh-Hant">原系統可以返回修改前面的答案，示範版省略這一步。</p>
+    </div>
+  </div>
+
+  <article class="sd-record" hidden aria-label="Visit record"></article>
+</section>
+
+<script>
+  type Lang = 'en' | 'zh';
+  type Text = Record<Lang, string>;
+
+  const UI = {
+    menu: [
+      { en: 'Start record', zh: '開始記錄' },
+      { en: 'End record', zh: '結束記錄' },
+      { en: 'Repair form', zh: '報修表單' },
+      { en: 'Trial feedback', zh: '試用回饋' },
+    ],
+    menuHint: { en: 'Tap “Start record” below to begin.', zh: '點下方「開始記錄」開始。' },
+    notInDemo: { en: 'Not available in the demo', zh: '示範版未開放' },
+    opening: {
+      en: '👋 Thanks for your hard work! Let’s start recording this visit. Do you have any visit notes you’d like to paste in first?',
+      zh: '👋 辛苦了！開始記錄訪視～請問您是否已有部分訪視資訊要先貼入？',
+    },
+    noStart: { en: 'No, start now', zh: '沒有，直接開始' },
+    send: { en: 'Send', zh: '送出' },
+    question: { en: 'Question', zh: '第' },
+    askEmail: { en: 'Which email address should the record be sent to?', zh: '請問紀錄要寄到哪個信箱呢？' },
+    email: { en: 'demo@example.com', zh: 'demo@example.com' },
+    confirmQ: { en: 'Is everything correct?', zh: '確認無誤？' },
+    confirm: { en: 'Confirm and send', zh: '確認寄出' },
+    edit: { en: 'Edit', zh: '修改信息' },
+    sending: { en: 'Sending the email, please wait…', zh: '正在發送郵件，請稍候…' },
+    sent: { en: 'Report sent!', zh: '報告已寄出！' },
+    restart: { en: 'Start over', zh: '重新開始' },
+    previewMore: { en: '…9 sections in total. The full record appears below the chat after sending.', zh: '…共 9 個欄位，寄出後完整紀錄會顯示在聊天框下方。' },
+    recordTitle: { en: 'Visit record (demo)', zh: '訪視紀錄（示範）' },
+    recordTo: { en: 'Sent to demo@example.com. No email is actually sent in this demo.', zh: '寄送至 demo@example.com。示範版不會真的寄信。' },
+  };
+
+  const QA: { q: Text; a: Text; quick?: Text[] }[] = [
+    { q: { en: 'Which client did you visit today? (Name or case number)', zh: '今天訪的是哪位案主呢？（可輸入姓名或案號）' },
+      a: { en: 'Client Wang Xiao-Ming', zh: '案主王小明' } },
+    { q: { en: 'Where did the visit take place? (Client’s home, an agency, a public place, etc.)', zh: '訪視地點是？（案主家中、機構、公共場所等）' },
+      a: { en: 'At the client’s home', zh: '案主家中' } },
+    { q: { en: 'What was the main purpose of this visit?', zh: '這次訪視的主要目的為何？' },
+      a: { en: 'Routine follow-up', zh: '例行追蹤' },
+      quick: [
+        { en: 'Routine follow-up', zh: '例行追蹤' },
+        { en: 'Crisis intervention', zh: '危機處理' },
+        { en: 'Needs assessment', zh: '需求評估' },
+        { en: 'Referral follow-up', zh: '轉介追蹤' },
+        { en: 'Other', zh: '其他' },
+      ] },
+    { q: { en: 'How was the client’s mood and engagement today? (e.g., stable, anxious, low, resistant)', zh: '今天案主的情緒或互動狀況如何？（例：穩定、焦慮、低落、排斥）' },
+      a: { en: 'The client was emotionally stable, though a little low.', zh: '案主情緒穩定，雖然略顯低落' } },
+    { q: { en: 'Was the client willing to share updates on their own? (e.g., willing, passive, refused, needed prompting)', zh: '案主是否願意主動分享近況？（例：願意、被動、拒絕、需引導）' },
+      a: { en: 'The client was willing to share their current situation.', zh: '案主願意主動分享現狀' } },
+    { q: { en: 'Did you notice anything in particular about the environment or physical condition? (e.g., living conditions, hygiene, health)', zh: '有沒有觀察到特別的環境或身體狀況？（例：居住環境、衛生、健康）' },
+      a: { en: 'The home was clean, with nothing unusual.', zh: '環境乾淨無特別異常' } },
+    { q: { en: 'Have there been any notable changes in the client’s life recently? (e.g., work, health, housing)', zh: '案主生活上最近有沒有明顯變化？（例：工作、健康、居住）' },
+      a: { en: 'The client has started a part-time night shift at a convenience store. A little tired, but optimistic overall.', zh: '案主開始兼職便利商店夜班，雖然略顯疲憊，但整體樂觀' } },
+    { q: { en: 'How is support from family or other important people? (e.g., good, conflict, distant) Any new sources of support?', zh: '家庭或重要他人的支持情況如何？（例：良好、衝突、疏離）有沒有新的支持來源？' },
+      a: { en: 'The relationship with the client’s mother has improved, and they interact more warmly than before. An older brother visits home now and then.', zh: '與母親關係改善，互動較以往親切，哥哥偶爾返家探望' } },
+    { q: { en: 'What were your main interventions during today’s visit? (e.g., emotional support, resource linkage, crisis help, plan follow-up)', zh: '今天訪視中你主要做了哪些介入？（例：情緒支持、資源連結、危機協助、計畫追蹤）' },
+      a: { en: 'Provided emotional support and daily-living guidance, and helped check eligibility for financial assistance.', zh: '提供情緒支持和生活指導，協助確認補助申請資格' } },
+    { q: { en: 'How did the client respond? (e.g., accepting, wait-and-see, refusing)', zh: '案主的反應或態度如何？（例：接受、觀望、拒絕）' },
+      a: { en: 'The client expressed thanks, was positive, and was willing to follow the social worker’s suggestions.', zh: '案主表示感謝，態度積極，願意採取社工建議' } },
+    { q: { en: 'Did the client raise any new needs or difficulties? If so, please describe briefly.', zh: '案主是否提出新的需求或困難？若有，請簡述～' },
+      a: { en: 'The client wants to learn more about government assistance and rent support programmes.', zh: '案主表示想了解更多政府補助和租金支持方案' } },
+    { q: { en: 'Did you notice any safety concerns? (self-harm, domestic violence, neglect, harm to others, etc.) If so, please explain.', zh: '有沒有觀察到安全疑慮？（自傷、家暴、疏忽、他傷等）若有，請說明。' },
+      a: { en: 'No safety concerns. The client’s living situation is stable.', zh: '沒有安全疑慮，案主生活狀態穩定' } },
+    { q: { en: 'Compared with last time, is the client’s overall situation better, worse, or about the same?', zh: '相較上次，案主的整體狀況是進步、惡化還是差不多？' },
+      a: { en: 'Compared with the last visit, the client’s self-care and emotional expression have both improved.', zh: '相較上次訪視，案主生活自理能力和情緒表達均有進步' } },
+    { q: { en: 'What follow-up or actions are planned next? (e.g., phone follow-up next week, medical referral)', zh: '接下來預計的追蹤或行動有哪些？（例：下週電話追蹤、轉介醫療）' },
+      a: { en: 'Phone follow-up next week to check on the assistance application.', zh: '預計下週電話追蹤，確認補助申請進度' } },
+    { q: { en: 'Is there anything your supervisor or colleagues should pay special attention to?', zh: '有沒有需要特別提醒主管或同仁注意的事項？' },
+      a: { en: 'Watch for the irregular schedule and fatigue caused by the night-shift job. Suggest a health check if needed.', zh: '留意案主夜班工作造成的作息不規律和疲勞，必要時建議健康檢查' } },
+  ];
+
+  // Each sentence below comes only from the answers above (question numbers in comments).
+  const RECORD: { h: Text; p: Text }[] = [
+    { h: { en: 'Basic visit information', zh: '訪視基本資料' }, // Q1–3
+      p: { en: 'Client: Wang Xiao-Ming. Location: the client’s home. Purpose: routine follow-up.',
+           zh: '案主：王小明。訪視地點：案主家中。訪視目的：例行追蹤。' } },
+    { h: { en: 'Client status and observations', zh: '案主現況與觀察' }, // Q4–6
+      p: { en: 'The client was emotionally stable, though a little low, and was willing to share their current situation. The home was clean, with nothing unusual observed.',
+           zh: '案主情緒穩定，略顯低落，願意主動分享現況。居住環境乾淨，未觀察到特別異常。' } },
+    { h: { en: 'Daily life and support system', zh: '生活與支持系統' }, // Q7–8
+      p: { en: 'The client has recently started a part-time night shift at a convenience store and seems a little tired but optimistic overall. The relationship with the client’s mother has improved, with warmer interaction than before. An older brother visits home now and then.',
+           zh: '案主近期開始於便利商店兼職夜班，略顯疲憊，但整體態度樂觀。與母親關係改善，互動較以往親切，哥哥偶爾返家探望。' } },
+    { h: { en: 'Interventions', zh: '介入內容' }, // Q9–11
+      p: { en: 'The social worker provided emotional support and daily-living guidance and helped check the client’s eligibility for financial assistance. The client expressed thanks, was positive, and was willing to follow the suggestions. The client asked to learn more about government assistance and rent support programmes.',
+           zh: '社工提供情緒支持與生活指導，並協助確認補助申請資格。案主表示感謝，態度積極，願意採取社工建議。案主表示想進一步了解政府補助與租金支持方案。' } },
+    { h: { en: 'Risk and safety', zh: '風險與安全' }, // Q12
+      p: { en: 'No safety concerns were observed. The client’s living situation is stable.',
+           zh: '未觀察到安全疑慮，案主生活狀態穩定。' } },
+    { h: { en: 'Professional assessment', zh: '專業評估' }, // Q13
+      p: { en: 'Compared with the last visit, the client’s self-care and emotional expression have both improved.',
+           zh: '相較上次訪視，案主生活自理能力與情緒表達均有進步。' } },
+    { h: { en: 'Follow-up plan', zh: '後續追蹤計畫' }, // Q14
+      p: { en: 'Phone follow-up next week to check on the assistance application.',
+           zh: '預計下週電話追蹤，確認補助申請進度。' } },
+    { h: { en: 'Notes', zh: '備註' }, // Q15
+      p: { en: 'Watch for the irregular schedule and fatigue caused by the night-shift job. Suggest a health check if needed.',
+           zh: '留意案主夜班工作造成的作息不規律與疲勞，必要時建議健康檢查。' } },
+    { h: { en: 'Record summary', zh: '紀錄摘要' }, // summary of the sections above only
+      p: { en: 'Routine follow-up visit at the client’s home. The client was stable and willing to share, has started a night-shift job, and the relationship with the client’s mother has improved. The social worker gave emotional support and helped check assistance eligibility. The client wants to learn about assistance and rent support. No safety concerns. Improved since the last visit. Phone follow-up next week.',
+           zh: '本次為例行追蹤家訪。案主情緒穩定、願意分享，近期開始兼職夜班，與母親關係改善。社工提供情緒支持並協助確認補助資格，案主想了解補助與租金支持方案。無安全疑慮，相較上次有進步，下週電話追蹤。' } },
+  ];
+
+  // Steps: 0 menu, 1 opening, 2–16 questions 1–15, 17 email, 18 confirm, 19 sending, 20 sent.
+  const Q_FIRST = 2, Q_LAST = Q_FIRST + QA.length - 1, EMAIL = Q_LAST + 1, CONFIRM = EMAIL + 1, SENDING = CONFIRM + 1, SENT = SENDING + 1;
+
+  const root = document.querySelector<HTMLElement>('.sd-demo');
+  if (root) {
+    const chat = root.querySelector<HTMLElement>('.sd-chat')!;
+    const controls = root.querySelector<HTMLElement>('.sd-controls')!;
+    const progress = root.querySelector<HTMLElement>('.sd-progress')!;
+    const bar = root.querySelector<HTMLElement>('.sd-progress-bar')!;
+    const barText = root.querySelector<HTMLElement>('.sd-progress-text')!;
+    const record = root.querySelector<HTMLElement>('.sd-record')!;
+    let lang: Lang = 'en';
+    let step = 0;
+    let timer: number | undefined;
+
+    const el = (tag: string, cls: string, text?: string) => {
+      const n = document.createElement(tag);
+      n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const bubble = (who: 'bot' | 'me', text: string) => chat.append(el('p', `sd-msg sd-${who}`, text));
+    const button = (label: string, onClick?: () => void, cls = 'sd-btn') => {
+      const b = el('button', cls, label) as HTMLButtonElement;
+      b.type = 'button';
+      if (onClick) b.addEventListener('click', onClick);
+      else { b.disabled = true; b.title = UI.notInDemo[lang]; }
+      return b;
+    };
+    const go = (next: number) => { step = next; render(); };
+
+    function recordBlock(target: HTMLElement, sections: typeof RECORD) {
+      for (const s of sections) {
+        target.append(el('h4', 'sd-rec-h', s.h[lang]));
+        target.append(el('p', 'sd-rec-p', s.p[lang]));
+      }
+    }
+
+    function renderTranscript() {
+      chat.replaceChildren();
+      if (step === 0) { chat.append(el('p', 'sd-hint', UI.menuHint[lang])); return; }
+      bubble('me', UI.menu[0][lang]);
+      bubble('bot', UI.opening[lang]);
+      if (step === 1) return;
+      bubble('me', UI.noStart[lang]);
+      for (let i = 0; i < QA.length && Q_FIRST + i <= step; i++) {
+        bubble('bot', QA[i].q[lang]);
+        if (Q_FIRST + i < step) bubble('me', QA[i].a[lang]);
+      }
+      if (step < EMAIL) return;
+      bubble('bot', UI.askEmail[lang]);
+      if (step === EMAIL) return;
+      bubble('me', UI.email[lang]);
+      const preview = el('div', 'sd-msg sd-bot sd-preview');
+      preview.append(el('p', 'sd-rec-title', UI.recordTitle[lang]));
+      recordBlock(preview, [RECORD[0], RECORD[RECORD.length - 1]]);
+      preview.append(el('p', 'sd-rec-more', UI.previewMore[lang]));
+      chat.append(preview);
+      bubble('bot', UI.confirmQ[lang]);
+      if (step === CONFIRM) return;
+      bubble('me', UI.confirm[lang]);
+      bubble('bot', UI.sending[lang]);
+      if (step === SENT) bubble('bot', UI.sent[lang]);
+    }
+
+    function renderControls() {
+      controls.replaceChildren();
+      if (step === 0) {
+        const grid = el('div', 'sd-menu');
+        UI.menu.forEach((m, i) => grid.append(button(m[lang], i === 0 ? () => go(1) : undefined, 'sd-menu-btn')));
+        controls.append(grid);
+      } else if (step === 1) {
+        const row = el('div', 'sd-quick');
+        row.append(button(UI.noStart[lang], () => go(Q_FIRST)));
+        controls.append(row);
+      } else if (step <= EMAIL) {
+        const q = step <= Q_LAST ? QA[step - Q_FIRST] : undefined;
+        if (q?.quick) {
+          const row = el('div', 'sd-quick');
+          q.quick.forEach((o) => row.append(button(o[lang], o[lang] === q.a[lang] ? () => go(step + 1) : undefined)));
+          controls.append(row);
+        }
+        const inputRow = el('div', 'sd-input');
+        const field = el('div', 'sd-field', q ? q.a[lang] : UI.email[lang]);
+        field.setAttribute('aria-label', lang === 'en' ? 'Pre-written answer' : '預先寫好的回答');
+        inputRow.append(field, button(UI.send[lang], () => go(step + 1), 'sd-send'));
+        controls.append(inputRow);
+      } else if (step === CONFIRM) {
+        const row = el('div', 'sd-quick');
+        row.append(button(UI.confirm[lang], () => {
+          go(SENDING);
+          timer = window.setTimeout(() => go(SENT), 900);
+        }), button(UI.edit[lang]));
+        controls.append(row);
+      } else if (step === SENT) {
+        const row = el('div', 'sd-quick');
+        row.append(button(UI.restart[lang], () => go(0)));
+        controls.append(row);
+      }
+    }
+
+    function renderProgress() {
+      const inQuestions = step >= Q_FIRST && step <= Q_LAST;
+      progress.hidden = step < Q_FIRST;
+      const done = inQuestions ? step - Q_FIRST + 1 : QA.length;
+      bar.style.width = `${(done / QA.length) * 100}%`;
+      barText.textContent = !inQuestions
+        ? (lang === 'en' ? `${QA.length} / ${QA.length} answered` : `已完成 ${QA.length}／${QA.length} 題`)
+        : (lang === 'en' ? `${UI.question.en} ${done} / ${QA.length}` : `第 ${done}／${QA.length} 題`);
+    }
+
+    function renderRecord() {
+      record.hidden = step !== SENT;
+      record.replaceChildren();
+      if (step !== SENT) return;
+      record.append(el('h4', 'sd-rec-title', UI.recordTitle[lang]));
+      record.append(el('p', 'sd-rec-to', UI.recordTo[lang]));
+      recordBlock(record, RECORD);
+    }
+
+    function render() {
+      root!.dataset.sdLang = lang;
+      root!.querySelectorAll('[data-sd-set]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.sdSet === lang)));
+      if (step !== SENDING && timer) { window.clearTimeout(timer); timer = undefined; }
+      renderTranscript();
+      renderControls();
+      renderProgress();
+      renderRecord();
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    const setLang = (next: Lang) => { lang = next; render(); };
+    root.querySelectorAll<HTMLElement>('[data-sd-set]').forEach((b) =>
+      b.addEventListener('click', () => {
+        // Switching inside the demo switches the whole page when the page has a switch.
+        const pageBtn = document.querySelector<HTMLElement>(`.lang-switch [data-set-lang="${b.dataset.sdSet}"]`);
+        if (pageBtn) pageBtn.click(); else setLang(b.dataset.sdSet as Lang);
+      }));
+    document.addEventListener('pagelangchange', (e) => setLang((e as CustomEvent).detail === 'zh' ? 'zh' : 'en'));
+    const pageLang = document.querySelector<HTMLElement>('article[data-lang]')?.dataset.lang;
+    if (pageLang === 'zh') lang = 'zh';
+    render();
+  }
+</script>
+
+<style is:global>
+  .sd-demo { margin: 2rem 0 2.5rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); line-height: 1.55; container-type: inline-size; }
+  .sd-demo[data-sd-lang="en"] [data-sd="zh"], .sd-demo[data-sd-lang="zh"] [data-sd="en"] { display: none; }
+  .sd-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  .prose .sd-head h3 { margin: 0; }
+  .sd-lang { display: inline-flex; gap: 0.2rem; padding: 0.2rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+  .sd-lang button { min-height: 32px; padding: 0.2rem 0.8rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .sd-lang button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .prose .sd-banner { margin: 0 0 1rem; padding: 0.6rem 0.85rem; border-left: 4px solid var(--human); border-radius: 0 8px 8px 0; background: var(--surface); font-size: 0.9rem; }
+  .sd-layout { display: grid; gap: 1.1rem; }
+  @container (min-width: 600px) { .sd-layout { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start; } }
+
+  .sd-phone { display: flex; flex-direction: column; width: 100%; max-width: 360px; height: 560px; overflow: hidden; border: 8px solid var(--ink); border-radius: 28px; background: #eef1f5; }
+  .sd-topbar { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .sd-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--human); }
+  .sd-name { font-weight: 600; font-size: 0.95rem; }
+  .sd-progress { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.9rem; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); }
+  .sd-progress[hidden] { display: none; }
+  .sd-progress-track { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .sd-progress-bar { height: 100%; width: 0; background: var(--human); transition: width 0.25s ease; }
+  .sd-chat { flex: 1; overflow-y: auto; padding: 0.9rem 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .prose .sd-msg, .sd-msg { max-width: 85%; margin: 0; padding: 0.5rem 0.75rem; border-radius: 14px; font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap; }
+  .sd-bot { align-self: flex-start; background: var(--surface); color: var(--ink); border-bottom-left-radius: 4px; }
+  .sd-me { align-self: flex-end; background: var(--ink); color: var(--surface); border-bottom-right-radius: 4px; }
+  .prose .sd-hint { margin: auto 0 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+  .sd-preview { white-space: normal; }
+  .prose .sd-preview p { margin: 0 0 0.3rem; }
+  .sd-controls { padding: 0.6rem; background: var(--surface); border-top: 1px solid var(--line); }
+  .sd-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .sd-menu-btn, .sd-btn, .sd-send { min-height: 40px; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .sd-menu-btn:not(:disabled), .sd-btn:not(:disabled) { border-color: var(--human); background: var(--human-soft); font-weight: 600; }
+  .sd-menu-btn:disabled, .sd-btn:disabled { color: var(--muted); cursor: not-allowed; opacity: 0.7; }
+  .sd-quick { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.4rem; }
+  .sd-quick:last-child { margin-bottom: 0; }
+  .sd-input { display: flex; gap: 0.4rem; align-items: stretch; }
+  .sd-field { flex: 1; min-width: 0; max-height: 5.2em; overflow-y: auto; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 0.85rem; line-height: 1.45; }
+  .sd-send { flex: none; border-color: var(--ink); background: var(--ink); color: var(--surface); font-weight: 600; }
+  .sd-demo button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .sd-notes { font-size: 0.92rem; color: var(--ink-soft); }
+  .prose .sd-notes p { margin: 0 0 0.8rem; }
+  .prose .sd-notes .sd-principle { padding: 0.7rem 0.85rem; border-radius: 10px; background: var(--surface); color: var(--ink); }
+  .prose .sd-notes .sd-small { color: var(--muted); font-size: 0.85rem; }
+
+  .sd-record { margin-top: 1.1rem; padding: 1.1rem 1.25rem; border-radius: 12px; background: var(--surface); }
+  .sd-record[hidden] { display: none; }
+  .prose .sd-rec-title { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; font-weight: 500; }
+  .sd-preview .sd-rec-title { font-size: 1rem; }
+  .prose .sd-rec-to { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.85rem; }
+  .prose .sd-rec-h, .sd-rec-h { margin: 0.8rem 0 0.15rem; font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--accent); letter-spacing: 0; }
+  .sd-preview .sd-rec-h { margin-top: 0.4rem; }
+  .prose .sd-rec-p { margin: 0; font-size: 0.92rem; line-height: 1.6; }
+  .prose .sd-rec-more { color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 680px) { .sd-demo { padding: 0.9rem; } .sd-phone { max-width: none; height: 520px; } }
+</style>

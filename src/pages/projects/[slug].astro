@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import Bi from '../../components/Bi.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -11,19 +12,26 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const { data } = project;
 const description = data.summary;
+const zh = data.zh;
 ---
 
 <SiteLayout title={data.title} description={description} activePath="/projects/">
-  <article class="page-shell">
+  <article class="page-shell" data-lang={zh ? 'en' : undefined}>
     <header class="project-detail-header">
-      <p class="eyebrow">{data.status}</p>
+      {zh && (
+        <div class="lang-switch" role="group" aria-label="Language / 語言">
+          <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-set-lang="zh" aria-pressed="false" lang="zh-Hant">中文</button>
+        </div>
+      )}
+      <p class="eyebrow"><Bi en={data.status} zh={zh?.status} /></p>
       <h1>{data.title}{data.alias && <span class="name-note" lang="zh-Hant"> {data.alias}</span>}</h1>
-      <p class="subtitle">{data.subtitle}</p>
+      <p class="subtitle"><Bi en={data.subtitle} zh={zh?.subtitle} /></p>
       <dl class="project-facts">
-        {data.role && <div><dt>Role</dt><dd>{data.role}</dd></div>}
-        {data.organization && <div><dt>{data.orgLabel}</dt><dd>{data.organization}</dd></div>}
-        {data.location && <div><dt>Location</dt><dd>{data.location}</dd></div>}
-        {data.year && <div><dt>When</dt><dd>{data.year}</dd></div>}
+        {data.role && <div><dt><Bi en="Role" zh={zh && '角色'} /></dt><dd><Bi en={data.role} zh={zh?.role} /></dd></div>}
+        {data.organization && <div><dt><Bi en={data.orgLabel} zh={zh?.orgLabel} /></dt><dd><Bi en={data.organization} zh={zh?.organization} /></dd></div>}
+        {data.location && <div><dt><Bi en="Location" zh={zh && '地點'} /></dt><dd><Bi en={data.location} zh={zh?.location} /></dd></div>}
+        {data.year && <div><dt><Bi en="When" zh={zh && '時間'} /></dt><dd><Bi en={data.year} zh={zh?.year} /></dd></div>}
       </dl>
     </header>
 
@@ -35,13 +43,13 @@ const description = data.summary;
 
     {data.metrics.length > 0 && (
       <section class="impact-section" aria-labelledby="impact-title">
-        <h2 id="impact-title">Impact</h2>
+        <h2 id="impact-title"><Bi en="Impact" zh={zh && '成果'} /></h2>
         <div class="impact-grid">
-          {data.metrics.map((metric) => (
+          {data.metrics.map((metric, i) => (
             <div class="impact-item">
               <span class="impact-value">{metric.value}</span>
-              <span class="impact-label">{metric.label}</span>
-              {metric.note && <span class="impact-note">{metric.note}</span>}
+              <span class="impact-label"><Bi en={metric.label} zh={zh?.metrics[i]?.label} /></span>
+              {metric.note && <span class="impact-note"><Bi en={metric.note} zh={zh?.metrics[i]?.note} /></span>}
             </div>
           ))}
         </div>
@@ -53,14 +61,14 @@ const description = data.summary;
         <div class="prose"><Content /></div>
         {data.sdgs.length > 0 && (
           <section class="detail-section" aria-labelledby="sdg-title">
-            <h2 id="sdg-title">SDG alignment</h2>
+            <h2 id="sdg-title"><Bi en="SDG alignment" zh={zh && '對應的永續發展目標'} /></h2>
             <div class="sdg-list">
-              {data.sdgs.map((sdg) => (
+              {data.sdgs.map((sdg, i) => (
                 <div class="sdg-item">
                   <span class="sdg-number" aria-hidden="true">{sdg.number}</span>
                   <div>
-                    <strong>SDG {sdg.number}: {sdg.name}</strong>
-                    <p>{sdg.description}</p>
+                    <strong>SDG {sdg.number}: <Bi en={sdg.name} zh={zh?.sdgs[i]?.name} /></strong>
+                    <p><Bi en={sdg.description} zh={zh?.sdgs[i]?.description} /></p>
                   </div>
                 </div>
               ))}
@@ -69,13 +77,13 @@ const description = data.summary;
         )}
         {data.links.length > 0 && (
           <section class="detail-section" aria-labelledby="evidence-title">
-            <h2 id="evidence-title">Evidence and links</h2>
+            <h2 id="evidence-title"><Bi en="Evidence and links" zh={zh && '佐證與連結'} /></h2>
             <ul class="evidence-list">
-              {data.links.map((link) => (
+              {data.links.map((link, i) => (
                 <li>
                   {link.href
-                    ? <a href={link.href} target="_blank" rel="noreferrer">{link.label} <span aria-hidden="true">↗</span></a>
-                    : <span>{link.label}</span>}
+                    ? <a href={link.href} target="_blank" rel="noreferrer"><Bi en={link.label} zh={zh?.links[i]} /> <span aria-hidden="true">↗</span></a>
+                    : <span><Bi en={link.label} zh={zh?.links[i]} /></span>}
                   {link.note && <span class="evidence-pending">{link.note}</span>}
                 </li>
               ))}
@@ -86,7 +94,7 @@ const description = data.summary;
       <aside class="project-aside" aria-label="Project information">
         {data.tags.length > 0 && (
           <section class="aside-section">
-            <h2>Topics</h2>
+            <h2><Bi en="Topics" zh={zh && '主題'} /></h2>
             <ul class="tag-list">{data.tags.map((tag) => <li>{tag}</li>)}</ul>
           </section>
         )}
@@ -106,6 +114,28 @@ const description = data.summary;
         )}
       </aside>
     </div>
-    <a class="back-link" href="/projects/">← All projects</a>
+    <a class="back-link" href="/projects/">← <Bi en="All projects" zh={zh && '所有作品'} /></a>
   </article>
+  {zh && (
+    <script is:inline>
+      // English / 中文 switch for project pages that have a Chinese version.
+      (() => {
+        const page = document.querySelector('article[data-lang]');
+        if (!page) return;
+        const setLang = (lang) => {
+          page.dataset.lang = lang;
+          page.querySelectorAll('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+          document.dispatchEvent(new CustomEvent('pagelangchange', { detail: lang }));
+          try { localStorage.setItem('project-lang', lang); } catch (e) {}
+        };
+        page.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-set-lang]');
+          if (b) setLang(b.dataset.setLang);
+        });
+        let saved = null;
+        try { saved = localStorage.getItem('project-lang'); } catch (e) {}
+        if (saved === 'zh') setLang('zh');
+      })();
+    </script>
+  )}
 </SiteLayout>
