@@ -10,17 +10,24 @@ const { data, id } = project;
 const meta = [data.role ?? data.status, data.organization, data.year].filter(Boolean).join(', ');
 ---
 
-<article class="project-row">
-  <div class="project-row-heading">
-    <p class="eyebrow project-status">{meta}</p>
-    <h3><a href={`/projects/${id}/`}>{data.title}</a></h3>
-    <p class="project-subtitle">{data.subtitle}</p>
+<article class:list={['project-row', { 'has-thumb': data.cover }]}>
+  <div>
+    <div class="project-row-heading">
+      <p class="eyebrow project-status">{meta}</p>
+      <h3><a href={`/projects/${id}/`}>{data.title}</a></h3>
+      <p class="project-subtitle">{data.subtitle}</p>
+    </div>
+    <p class="project-summary">{data.summary}</p>
+    {data.metrics.length > 0 && (
+      <ul class="row-metrics" aria-label="Key outcomes">
+        {data.metrics.map((metric) => <li><strong>{metric.value}</strong>{metric.label.charAt(0).toLowerCase() + metric.label.slice(1)}</li>)}
+      </ul>
+    )}
+    {data.tags.length > 0 && <p class="project-topics">{data.tags.slice(0, 4).join(', ')}</p>}
   </div>
-  <p class="project-summary">{data.summary}</p>
-  {data.metrics.length > 0 && (
-    <ul class="row-metrics" aria-label="Key outcomes">
-      {data.metrics.map((metric) => <li><strong>{metric.value}</strong>{metric.label.charAt(0).toLowerCase() + metric.label.slice(1)}</li>)}
-    </ul>
+  {data.cover && (
+    <a class="project-thumb" href={`/projects/${id}/`} tabindex="-1" aria-hidden="true">
+      <img src={data.cover} alt="" loading="lazy" />
+    </a>
   )}
-  {data.tags.length > 0 && <p class="project-topics">{data.tags.slice(0, 4).join(', ')}</p>}
 </article>

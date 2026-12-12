@@ -13,52 +13,28 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft && d
     <section class="hero" aria-labelledby="hero-title">
       <div>
         <h1 id="hero-title">Yun-Chen Liu <span class="name-note">(Alice)</span></h1>
-        <p class="identity-line">Psychology × Human-AI Interaction × Social Innovation</p>
-        <p class="hero-summary">I am a psychology-trained researcher exploring how emerging technologies can augment human capability without weakening human agency, judgment, and relationships.</p>
-        <p class="body-copy">My work spans Human-AI Interaction, technology for well-being, education, mental health, and social innovation.</p>
+        <p class="identity-line">Psychology · Human-AI Interaction</p>
+        <p class="hero-summary">I study psychology at National Taiwan University and build AI tools together with the people who will use them: psychologists, teachers, and social workers. My current research looks at what conversational AI remembers about us, and what gets lost or changed along the way.</p>
+        <p class="body-copy">A lot of what I care about started in rural schools and frontline services. There I saw that good support makes hard situations easier, but it cannot do the growing for anyone. I would like AI to help in the same way, and to know where its help should stop.</p>
         <div class="hero-actions" aria-label="Explore the site">
-          <a class="action-link primary" href="#selected-projects">Selected Projects</a>
-          <a class="action-link" href="/about/">About Me</a>
-          <a class="action-link" href="/cv/">CV</a>
+          <a class="action-link primary" href="#selected-projects">Projects</a>
+          <a class="action-link" href="/research/">Research</a>
+          <a class="action-link" href={site.cvPdf}>CV (PDF)</a>
         </div>
-        <p class="affiliation-line">Department of Psychology, National Taiwan University<br />Currently an exchange student at the Singapore University of Technology and Design</p>
+        <p class="affiliation-line">
+          Department of Psychology, National Taiwan University<br />
+          On exchange at the Singapore University of Technology and Design (2026–27)<br />
+          <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={site.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+        </p>
       </div>
-      <figure class="hero-figure">
-        {site.hero === 'a' ? (
-        <svg viewBox="0 0 320 260" role="img" aria-labelledby="hero-figure-title">
-          <title id="hero-figure-title">A blue circle for a person and a gray rounded square for a machine, overlapping</title>
-          <circle cx="124" cy="132" r="100" style="fill: var(--human)" />
-          <rect x="140" y="40" width="160" height="184" rx="44" style="fill: var(--machine); mix-blend-mode: multiply" />
-          <circle cx="182" cy="132" r="9" style="fill: var(--dot)" />
-        </svg>
-        ) : site.hero === 'b' ? (
-          <svg viewBox="0 0 320 260" role="img" aria-labelledby="hero-figure-title">
-            <title id="hero-figure-title">A person and a machine in dialogue, with space for independent judgment</title>
-            <circle cx="86" cy="130" r="62" style="fill: var(--human)" />
-            <rect x="194" y="68" width="102" height="124" rx="30" style="fill: var(--machine)" />
-            <path d="M138 101 Q170 76 202 101 M138 159 Q170 184 202 159" fill="none" stroke-width="2" stroke-linecap="round" style="stroke: var(--ink-soft)" />
-            <circle cx="109" cy="130" r="9" style="fill: var(--dot)" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 320 260" role="img" aria-labelledby="hero-figure-title">
-            <title id="hero-figure-title">A machine provides a supporting frame while human judgment remains at the center</title>
-            <path d="M64 108 V191 Q64 218 91 218 H229 Q256 218 256 191 V108" fill="none" stroke-width="30" stroke-linecap="round" style="stroke: var(--machine)" />
-            <circle cx="160" cy="104" r="65" style="fill: var(--human)" />
-            <circle cx="160" cy="104" r="9" style="fill: var(--dot)" />
-          </svg>
-        )}
-        <figcaption>People, machines, and the space between them</figcaption>
+      <figure class="hero-photo">
+        <img src={site.portrait} alt="Portrait of Yun-Chen Liu (Alice)" width="520" height="520" />
       </figure>
-    </section>
-
-    <section class="question-band" aria-labelledby="guiding-question">
-      <h2 id="guiding-question">The question that guides my work</h2>
-      <blockquote>How can AI augment human capability without weakening human agency, judgment, and relationships?</blockquote>
     </section>
 
     <section class="home-section" id="selected-projects" aria-labelledby="selected-projects-title">
       <div class="section-heading">
-        <h2 id="selected-projects-title">Selected Projects</h2>
+        <h2 id="selected-projects-title">Selected projects</h2>
         <a href="/projects/">All projects</a>
       </div>
       <div class="project-list">
@@ -66,14 +42,13 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft && d
       </div>
     </section>
 
-    <section class="throughline" aria-labelledby="throughline-title">
-      <h2 id="throughline-title">How my questions have changed</h2>
-      <ol class="path">
-        <li><strong>Psychology</strong><span>Understanding human needs, behavior, and well-being.</span></li>
-        <li><strong>Social innovation</strong><span>Bringing those questions into real support systems, with practitioners.</span></li>
-        <li><strong>Building AI interventions</strong><span>Learning that efficiency alone does not make technology useful or responsible.</span></li>
-        <li><strong>Human-AI relationships</strong><span>Studying trust, agency, and judgment so AI augments people rather than replaces them.</span></li>
-      </ol>
+    <section class="home-section" aria-labelledby="now-title">
+      <h2 id="now-title">What I am working on now</h2>
+      <ul class="now-list">
+        <li><strong>Memory in conversational AI.</strong> An independent study, started at SUTD in September 2026, on how language models write memory notes from everyday emotional disclosures. <a href="/research/">More on the research page</a>.</li>
+        <li><strong>Case discussion for novice psychologists.</strong> At the NTHU AIFR Lab I designed and deployed a tool that talks through cases with new psychologists from three therapeutic orientations. It is <a href="https://mentalai-insight.phys.nthu.edu.tw/" target="_blank" rel="noreferrer">live and open to try</a> (in Chinese).</li>
+        <li><strong>Empathy in chatbots.</strong> A workshop paper at IEEE RO-MAN 2026 with the NTU EPA Lab, and a journal manuscript in preparation.</li>
+      </ul>
     </section>
   </div>
 </SiteLayout>

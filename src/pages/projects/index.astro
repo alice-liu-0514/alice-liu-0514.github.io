@@ -10,9 +10,8 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft))
 <SiteLayout title="Projects" description="Research and social-impact projects by Yun-Chen Liu (Alice), focused on human-centered AI, education, and well-being." activePath="/projects/">
   <div class="page-shell">
     <header class="page-intro">
-      <p class="eyebrow">Research in practice</p>
       <h1>Projects</h1>
-      <p class="lead">Work that begins with people’s needs and asks what technology should contribute.</p>
+      <p class="lead">Tools I helped design and build with teachers, psychologists, and social workers.</p>
     </header>
     <div class="project-list">
       {projects.map((project) => <ProjectRow project={project} />)}

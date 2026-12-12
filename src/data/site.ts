@@ -1,13 +1,13 @@
 export const site = {
   name: 'Yun-Chen Liu (Alice)',
   shortName: 'Yun-Chen Liu',
-  identity: 'Psychology × Human-AI Interaction × Social Innovation',
+  identity: 'Psychology · Human-AI Interaction',
   description:
-    'Yun-Chen Liu is a psychology-trained researcher exploring human-centered AI, technology for well-being, and social innovation.',
+    'Yun-Chen Liu (Alice) is a psychology student at National Taiwan University who builds AI tools with psychologists, teachers, and social workers, and studies what conversational AI remembers about the people it talks to.',
   // Palette version: 'teal' | 'navy' | 'clay' | 'clay-olive' | 'fig' | 'kraft' (defined in src/styles/global.css)
   palette: 'navy',
-  // Homepage illustration: overlap, dialogue, or support.
-  hero: 'a' as 'a' | 'b' | 'c',
+  portrait: '/images/alice-liu.jpg',
+  cvPdf: '/cv/Yun-Chen-Liu-CV-public.pdf',
   linkedin: 'https://www.linkedin.com/in/alice-yunchen-liu/',
   email: 'absolutealice0514@gmail.com',
   affiliations: [
@@ -18,9 +18,8 @@ export const site = {
 
 export const navigation = [
   { href: '/', label: 'Home' },
-  { href: '/about/', label: 'About' },
   { href: '/projects/', label: 'Projects' },
   { href: '/research/', label: 'Research' },
+  { href: '/about/', label: 'About' },
   { href: '/cv/', label: 'CV' },
-  { href: '/contact/', label: 'Contact' },
 ];

@@ -6,60 +6,135 @@ import { site } from '../data/site';
 <SiteLayout title="CV" description="Web CV of Yun-Chen Liu (Alice), psychology-trained researcher in Human-AI Interaction and social innovation." activePath="/cv/">
   <div class="narrow-shell">
     <header class="page-intro">
-      <p class="eyebrow">Curriculum vitae</p>
-      <h1>Yun-Chen Liu <span class="name-note">(Alice)</span></h1>
-      <p class="lead">Psychology-trained researcher working across Human-AI Interaction, technology for well-being, and social innovation.</p>
+      <h1>CV</h1>
+      <p class="cv-download"><a class="action-link primary" href="/cv/Yun-Chen-Liu-CV-public.pdf">Download CV (PDF)</a></p>
     </header>
+
+    <section class="cv-group">
+      <h2>Overview</h2>
+      <div class="cv-entry">
+        <p>I am a psychology-trained researcher passionate about designing human-centered technology that supports human well-being and independent growth. Working across Human-AI Interaction, education, mental health, and social innovation, I explore how AI can lower barriers and open new perspectives without creating dependence, helping people preserve their own agency, judgment, and uniqueness.</p>
+      </div>
+    </section>
 
     <section class="cv-group">
       <h2>Education</h2>
       <div class="cv-entry">
         <h3>National Taiwan University</h3>
-        <p>Bachelor, Department of Psychology</p>
+        <p>Bachelor of Science, Department of Psychology</p>
         <p class="cv-date">Sep 2022 – Aug 2027 (expected)</p>
       </div>
-    </section>
-
-    <section class="cv-group">
-      <h2>Exchange</h2>
       <div class="cv-entry">
         <h3>Singapore University of Technology and Design</h3>
-        <p>Exchange student</p>
+        <p>Exchange Student</p>
+        <p class="cv-date">Sep 2026 – May 2027</p>
       </div>
     </section>
 
     <section class="cv-group">
-      <h2>Research</h2>
+      <h2>Publications &amp; Presentations</h2>
       <div class="cv-entry">
-        <h3>Adjunct Research Assistant, NTU EPA Lab</h3>
-        <p class="cv-date">Feb 2025 – Aug 2026</p>
-        <p>Research on AI-supported mental health, emotion regulation, Human-Computer Interaction, and chatbot design.</p>
-        <p>Conducted in-depth interviews with 20+ participants and qualitatively coded nearly 200 conversation transcripts for emotion-regulation strategies. Findings presented at the 2025 Annual Convention of the Taiwanese Psychological Association; a workshop paper at IEEE RO-MAN 2026; journal manuscript in preparation.</p>
+        <h3>Can Talking to AI Chatbots Help When You're Feeling Down? Examining the Role of Perceived Empathy</h3>
+        <p class="cv-date">Workshop on Designing Conditional Participation for Human-Robot Interaction (DCP-HRI), IEEE RO-MAN 2026, Kitakyushu, Japan, Aug. 24, 2026 (4th of 7 authors)</p>
+      </div>
+      <div class="cv-entry">
+        <h3>Effects of Perceived Similarity and Identification on Human–Computer Interaction Experiences</h3>
+        <p class="cv-date">64th Annual Convention of the Taiwanese Psychological Association, Symposium 8, Oct. 19, 2025 (4th of 8 authors, in Chinese)</p>
+      </div>
+      <div class="cv-entry">
+        <h3>Journal manuscript on perceived empathy and emotion regulation in human-chatbot interaction</h3>
+        <p class="cv-date">In preparation (4th of 7 authors)</p>
+      </div>
+    </section>
+
+    <section class="cv-group">
+      <h2>Research Experience</h2>
+      <div class="cv-entry">
+        <h3>Lead Researcher, Independent Research: Conversational Memory &amp; Self-Disclosure</h3>
+        <p class="cv-date">Sep 2026 – present</p>
+        <p>Investigating how open-source large language models construct memory notes from everyday emotional self-disclosures, examining temporal context retention and preference reframing, and designing multi-turn human experiments on memory-driven anchoring.</p>
       </div>
       <div class="cv-entry">
         <h3>Adjunct Research Assistant, NTHU AIFR Lab</h3>
         <p class="cv-date">Feb 2026 – present</p>
-        <p>Leading background research, system design, and development of an AI-assisted case-analysis tool for practicing psychologists.</p>
+        <p>Led background research, system design, and development of an <a href="/projects/ai-assisted-case-analysis/">AI-assisted case-discussion tool</a> helping novice psychologists conceptualize cases across multiple therapeutic orientations through question-driven discussion.</p>
+        <p>Deployed a working system on the lab server (Jul 2026) and iterated on the design through field feedback and testing with psychology professors and practicing psychologists.</p>
+      </div>
+      <div class="cv-entry">
+        <h3>Adjunct Research Assistant, NTU EPA Lab</h3>
+        <p class="cv-date">Feb 2025 – Aug 2026</p>
+        <p>Conducted literature reviews on AI-driven mental health tools, human-computer interaction, and chatbot response strategies for perceived empathy and user-similarity cues.</p>
+        <p>Recruited and conducted in-depth interviews with 20+ participants, qualitatively coded nearly 200 conversation transcripts for emotion-regulation strategies, and analyzed 60+ interview transcripts using thematic analysis.</p>
       </div>
     </section>
 
     <section class="cv-group">
-      <h2>Selected work</h2>
+      <h2>Selected Projects</h2>
       <div>
         <div class="cv-entry">
-          <h3><a href="/projects/the-second-door/">The Second Door</a>, Project Lead</h3>
-          <p class="cv-date">Young Fly Global Action Plan, Ministry of Education, Feb–Dec 2025</p>
-          <p>Led a human-centered AI project for social workers supporting justice-involved youth. Interviewed 9 frontline social workers and domain experts, developed an AI-assisted record-keeping system, and collected 30 trial feedback responses in October 2025.</p>
-        </div>
-        <div class="cv-entry">
-          <h3><a href="/projects/ai-assisted-case-analysis/">AI-Assisted Case Analysis</a>, System Designer</h3>
-          <p>Designed AI as a reflective partner for psychologists’ case conceptualization.</p>
+          <h3><a href="/projects/the-second-door/">AI-Assisted Record System for Social Workers (The Second Door)</a>, Team Leader</h3>
+          <p class="cv-date">Young Fly Global Action Plan, Ministry of Education, Feb – Dec 2025</p>
+          <p>Led a four-person interdisciplinary team investigating youth reintegration challenges through interviews with 9 frontline social workers and domain experts, pivoting from a youth-facing chatbot to a guided AI record-keeping assistant that preserves practitioners' judgment. Collected 30 simulated-visit trial responses in October 2025 (25/30 scored grade A–C on the System Usability Scale).</p>
         </div>
         <div class="cv-entry">
           <h3><a href="/projects/parent-teacher-communication-simulator/">Parent-Teacher Communication Simulator</a></h3>
-          <p class="cv-date">Feb–May 2026</p>
-          <p>Built a conversation simulator for educators; recipient of the Golden Prize, Cheng Yu-Wei Education Technology Award.</p>
+          <p class="cv-date">Golden Prize, 8th Cheng Yu-Wei Education Technology Award · Feb – May 2026</p>
+          <p>Conducted group interviews with pre-service and in-service teachers, designed a simulator workflow incorporating a dynamic emotion model for risk-free educator practice, and validated the end-to-end user experience.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="cv-group">
+      <h2>Industry Experience</h2>
+      <div class="cv-entry">
+        <h3>Account Management &amp; Business Development Intern, Garage+ (Epoch Foundation)</h3>
+        <p class="cv-date">Feb 2025 – Feb 2026</p>
+        <p>Evaluated 60+ startups for accelerator selection, supported 9 international startups through ecosystem coordination, and represented Epoch School on a Silicon Valley innovation study visit (Sep 2025).</p>
+        <p>Authored technical research reviews, market entry briefings, and a corporate digital transformation proposal.</p>
+      </div>
+      <div class="cv-entry">
+        <h3>Challenge Design Team, Twin Oaks Education (See Think Wonder Challenge)</h3>
+        <p class="cv-date">Aug 2022 – Jul 2023</p>
+        <p>Coordinated competition participation and brainstorming seminars for students from Taiwan, Hong Kong, and Singapore; designed challenge logic, interactive website UX, and resource packs.</p>
+      </div>
+    </section>
+
+    <section class="cv-group">
+      <h2>Honors</h2>
+      <div class="cv-entry">
+        <h3>Golden Prize, 8th Cheng Yu-Wei Education Technology Award</h3>
+        <p class="cv-date">Cheng-Zhi Education Foundation, 2026</p>
+      </div>
+    </section>
+
+    <section class="cv-group">
+      <h2>Leadership &amp; Service</h2>
+      <div class="cv-entry">
+        <h3>Elementary School Volunteer, Rural Education Service (Taitung, Taiwan)</h3>
+        <p class="cv-date">Summer 2026</p>
+        <p>Served on-site for one month supporting elementary school students in a rural community.</p>
+      </div>
+      <div class="cv-entry">
+        <h3>Local Partner, Office of International Affairs, National Taiwan University</h3>
+        <p class="cv-date">Sep 2023 – Aug 2026</p>
+        <p>Led 30+ international students in cultural exchange activities with elementary school children over 2.5 years.</p>
+      </div>
+      <div class="cv-entry">
+        <h3>Team Leader, NTU World Volunteer Society</h3>
+        <p class="cv-date">Mar 2023 – Jul 2024</p>
+        <p>Led educational service teams in Tainan Zuozhen and Nepal; served as team member in Matsu Dongju.</p>
+      </div>
+    </section>
+
+    <section class="cv-group">
+      <h2>Skills &amp; Languages</h2>
+      <div class="cv-entry">
+        <h3>Research &amp; Prototyping</h3>
+        <p>In-depth qualitative interviews, conversation coding, thematic analysis, experimental design, LLM output annotation and evaluation, rapid prototyping with AI coding tools</p>
+      </div>
+      <div class="cv-entry">
+        <h3>Languages</h3>
+        <p>Mandarin Chinese (Native), English (Fluent), Korean (Conversational)</p>
       </div>
     </section>
 
